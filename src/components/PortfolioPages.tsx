@@ -2,6 +2,7 @@ import type { CSSProperties } from "react"
 import { ArrowLeft, ArrowUpRight, Code2, FileText } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import { Link } from "react-router"
+import { Lanyard } from "@/components/motion/lanyard"
 import { Button } from "@/components/ui/button"
 import {
   ABOUT,
@@ -25,14 +26,9 @@ export function AboutPage() {
       </header>
 
       <div className="about-hero">
-        <img
-          src={ABOUT.photo}
-          alt={USER.displayName}
-          className="about-photo"
-          onError={event => {
-            event.currentTarget.src = USER.avatar
-          }}
-        />
+        <div className="flex justify-center md:justify-start">
+          <Lanyard />
+        </div>
         <div className="about-bio">
           <p>
             I founded{" "}

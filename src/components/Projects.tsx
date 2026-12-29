@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react
 import {
   ArrowLeft,
   ArrowUpRight,
+  Globe,
   LayoutGrid,
   ListFilter,
   Package,
@@ -12,6 +13,7 @@ import ReactMarkdown from "react-markdown"
 import { Link, useParams, useSearchParams } from "react-router"
 import { OutlineGithubIcon } from "@/components/icons/outline/github"
 import { OutlineNextIcon } from "@/components/icons/outline/next"
+import { DomeGallery } from "@/components/motion/dome-gallery"
 import { OdialangPlayground } from "@/components/OdialangPlayground"
 import { Button } from "@/components/ui/button"
 import {
@@ -190,7 +192,12 @@ export function ProjectsPage() {
   const [params, setParams] = useSearchParams()
   const category =
     projectCategories.find(name => name === params.get("category")) ?? "All"
-  const grid = params.get("view") === "grid"
+  const viewMode = params.get("view") === "grid"
+    ? "grid"
+    : params.get("view") === "dome"
+      ? "dome"
+      : "list"
+  const grid = viewMode === "grid"
 
   function changeFilter(key: "category" | "view", value: string) {
     const next = new URLSearchParams(params)
@@ -228,21 +235,50 @@ export function ProjectsPage() {
         </div>
         <div role="group" aria-label="Layout">
           <button
-            aria-pressed={!grid}
+            aria-pressed={viewMode === "list"}
             onClick={() => changeFilter("view", "list")}
           >
             <ListFilter size={16} /> List
           </button>
           <button
-            aria-pressed={grid}
+            aria-pressed={viewMode === "grid"}
             onClick={() => changeFilter("view", "grid")}
           >
             <LayoutGrid size={16} /> Grid
           </button>
+          <button
+            aria-pressed={viewMode === "dome"}
+            onClick={() => changeFilter("view", "dome")}
+          >
+            <Globe size={16} /> Dome
+          </button>
         </div>
       </div>
 
-      {category === "All" && !grid ? (
+      {viewMode === "dome" ? (
+        <div className="space-y-2.5">
+          <div className="h-[460px] w-full overflow-hidden rounded-2xl border border-[var(--rule)] sm:h-[540px]">
+            <DomeGallery
+              images={filtered.map(project => ({
+                src: project.image,
+                alt: project.title,
+                href: `/projects/${project.slug}`,
+              }))}
+              segments={16}
+              fit={0.88}
+              minRadius={620}
+              grayscale
+              imageBorderRadius="14px"
+              openedImageWidth="680px"
+              openedImageHeight="380px"
+              openedImageBorderRadius="18px"
+            />
+          </div>
+          <p className="text-center text-xs text-[var(--quiet)]">
+            Drag to spin the dome · Click any tile to enlarge · Esc or click outside to close
+          </p>
+        </div>
+      ) : category === "All" && !grid ? (
         projectCategories.map(name => {
           const items = projects.filter(project => project.category === name)
           if (!items.length) return null

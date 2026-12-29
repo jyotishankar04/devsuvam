@@ -1198,10 +1198,10 @@ footer { justify-content: space-between; gap: 14px; color: var(--quiet); font-si
 .about-page, .experience-page, .not-found-page { padding-inline: var(--inset); }
 .about-hero {
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
-  margin-top: 32px;
+  margin-top: 20px;
 }
 .about-photo {
   width: 168px;
