@@ -14,9 +14,11 @@ import {
   SiCloudflareworkers,
   SiDocker,
   SiExpress,
+  SiGin,
   SiGit,
   SiGithub,
   SiGithubactions,
+  SiGo,
   SiGraphql,
   SiJavascript,
   SiLinux,
@@ -55,6 +57,7 @@ export const SKILLS: SkillCategory[] = [
     skills: [
       { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
       { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
+      { name: "Go (Golang)", icon: SiGo, color: "#00ADD8" },
       { name: "Java", icon: SiOpenjdk, color: "#ED8B00" },
       { name: "SQL", icon: TbSql },
     ],
@@ -77,6 +80,8 @@ export const SKILLS: SkillCategory[] = [
     skills: [
       { name: "Node.js", icon: SiNodedotjs, color: "#339933" },
       { name: "Express.js", icon: SiExpress },
+      { name: "Gin (Go)", icon: SiGin, color: "#008ECF" },
+      { name: "gRPC" },
       { name: "REST APIs", icon: TbApi },
       { name: "GraphQL", icon: SiGraphql, color: "#E10098" },
       { name: "WebSockets", icon: SiSocketdotio },

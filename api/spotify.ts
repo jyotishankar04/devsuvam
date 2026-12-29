@@ -16,7 +16,7 @@ type SpotifyTrack = {
 
 const TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token"
 const NOW_PLAYING_ENDPOINT = "https://api.spotify.com/v1/me/player/currently-playing"
-const RECENTLY_PLAYED_ENDPOINT = "https://api.spotify.com/v1/me/player/recently-played?limit=6"
+const RECENTLY_PLAYED_ENDPOINT = "https://api.spotify.com/v1/me/player/recently-played?limit=15"
 
 async function getAccessToken(clientId: string, clientSecret: string, refreshToken: string) {
   const basic = Buffer.from(`${clientId}:${clientSecret}`).toString("base64")
@@ -49,7 +49,7 @@ function mapTrack(track: SpotifyTrack) {
 }
 
 export default async function handler(_req: unknown, res: ApiResponse) {
-  res.setHeader("Cache-Control", "public, s-maxage=5, stale-while-revalidate=5")
+  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15")
 
   const clientId = process.env.SPOTIFY_CLIENT_ID
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET
@@ -72,17 +72,21 @@ export default async function handler(_req: unknown, res: ApiResponse) {
       fetch(RECENTLY_PLAYED_ENDPOINT, { headers: { Authorization: `Bearer ${accessToken}` } }),
     ])
 
-    let recent: (ReturnType<typeof mapTrack> & { playedAt?: string })[] = []
+    const recent: (ReturnType<typeof mapTrack> & { playedAt?: string })[] = []
     if (recentRes.ok) {
       const recentJson = (await recentRes.json()) as {
         items?: { track?: SpotifyTrack; played_at?: string }[]
       }
-      recent = (recentJson.items ?? [])
-        .filter((item): item is { track: SpotifyTrack; played_at?: string } => Boolean(item.track))
-        .map(item => ({
+      const seen = new Set<string>()
+      for (const item of recentJson.items ?? []) {
+        if (!item.track?.id || seen.has(item.track.id)) continue
+        seen.add(item.track.id)
+        recent.push({
           ...mapTrack(item.track),
           playedAt: item.played_at,
-        }))
+        })
+        if (recent.length >= 6) break
+      }
     }
 
     if (nowRes.status === 200) {

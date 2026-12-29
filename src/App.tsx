@@ -25,7 +25,7 @@ import { Sidebar, Toolbar } from "@/components/Navigation"
 import { ViewportRuler } from "@/components/motion/viewport-ruler"
 import { LoadingScreen } from "@/components/LoadingScreen"
 import { LocalClock, ShortcutsDialog } from "@/components/PlayfulExtras"
-import { SpotifyNowPlaying } from "@/components/SpotifyNowPlaying"
+import { MobileSpotifyDock } from "@/components/SpotifyNowPlaying"
 import { Writing, WritingPage } from "@/components/Writing"
 import { ProjectDetailPage, Projects, ProjectsPage } from "@/components/Projects"
 import { Button } from "@/components/ui/button"
@@ -362,9 +362,6 @@ export default function App() {
         <Sidebar current={active} />
         <div className="content">
           <Toolbar current={active} />
-          <div className="mobile-spotify">
-            <SpotifyNowPlaying />
-          </div>
           <main>
             <AnimatePresence
               mode="wait"
@@ -422,6 +419,7 @@ export default function App() {
         </div>
         <Toaster />
         <ShortcutsDialog />
+        <MobileSpotifyDock />
       </div>
     </MotionConfig>
   )

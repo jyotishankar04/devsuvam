@@ -213,6 +213,12 @@ button:focus-visible .roll-icon-track {
   backdrop-filter: blur(14px);
   border-bottom: 1px dashed var(--rule);
 }
+@media (min-width: 768px) {
+  .toolbar {
+    padding-top: 18px;
+    height: 76px;
+  }
+}
 .path-label { font: 13px var(--font-mono); color: var(--quiet); }
 .toolbar .search-button { margin-left: auto; color: var(--quiet); font-weight: 400; }
 .search-button kbd {
@@ -223,7 +229,7 @@ button:focus-visible .roll-icon-track {
   background: var(--muted);
 }
 .toolbar .social-links { padding-left: 12px; border-left: 1px solid var(--rule); }
-.toolbar .mobile-nav, .toolbar .mobile-resume-link, .mobile-spotify, .identity img { display: none; }
+.toolbar .mobile-nav, .toolbar .mobile-resume-link, .mobile-spotify-dock, .identity img { display: none; }
 @keyframes spotify-marquee {
   0%, 15% { transform: translateX(0); }
   85%, 100% { transform: translateX(var(--marquee-offset, 0px)); }
@@ -1287,7 +1293,7 @@ footer { justify-content: space-between; gap: 14px; color: var(--quiet); font-si
   .sidebar, .path-label { display: none; }
   .toolbar .mobile-nav { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
   .toolbar .mobile-resume-link { display: grid; }
-  .mobile-spotify { display: block; padding: 12px var(--inset) 0; }
+  .mobile-spotify-dock { display: block; position: fixed; right: 16px; bottom: 16px; z-index: 40; }
   .identity img { display: block; }
   .toolbar .social-links { padding-left: 6px; }
 }
