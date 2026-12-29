@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react"
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router"
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import {
@@ -10,8 +10,9 @@ import { OutlineUpIcon } from "@/components/icons/outline/up"
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion"
 import { ButtonLink } from "@/components/motion/button-link"
 import { RollText } from "@/components/motion/roll-text"
-import { StatsPage } from "@/components/StatsPage"
 import { ContactPage } from "@/components/ContactPage"
+
+const StatsPage = lazy(() => import("@/components/StatsPage").then(mod => ({ default: mod.StatsPage })))
 import { BucketListPage } from "@/components/BucketListPage"
 import { AttributionPage, JourneyPage, LinksPage, SetupPage } from "@/components/ExtrasPages"
 import { AboutPage, CompanyMark, ExperienceDetails, ExperiencePage, NotFoundPage } from "@/components/PortfolioPages"
@@ -23,6 +24,7 @@ import { Sidebar, Toolbar } from "@/components/Navigation"
 import { ViewportRuler } from "@/components/motion/viewport-ruler"
 import { LoadingScreen } from "@/components/LoadingScreen"
 import { LocalClock, ShortcutsDialog } from "@/components/PlayfulExtras"
+import { SpotifyNowPlaying } from "@/components/SpotifyNowPlaying"
 import { Writing, WritingPage } from "@/components/Writing"
 import { ProjectDetailPage, Projects, ProjectsPage } from "@/components/Projects"
 import { Button } from "@/components/ui/button"
@@ -359,6 +361,9 @@ export default function App() {
         <Sidebar current={active} />
         <div className="content">
           <Toolbar current={active} />
+          <div className="mobile-spotify">
+            <SpotifyNowPlaying />
+          </div>
           <main>
             <AnimatePresence
               mode="wait"
@@ -379,7 +384,14 @@ export default function App() {
               >
                 <Routes location={location}>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/stats" element={<StatsPage />} />
+                  <Route
+                    path="/stats"
+                    element={
+                      <Suspense fallback={<section className="catalog-page text-sm text-[var(--quiet)]">Loading stats…</section>}>
+                        <StatsPage />
+                      </Suspense>
+                    }
+                  />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/writing" element={<WritingPage />} />
                   <Route path="/blogs" element={<Navigate to="/writing" replace />} />

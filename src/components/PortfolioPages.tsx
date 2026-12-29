@@ -1,9 +1,10 @@
-import { type CSSProperties, useRef } from "react"
+import { type CSSProperties, lazy, Suspense, useRef } from "react"
 import { ArrowLeft, ArrowUpRight, Code2, FileText } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import { Link } from "react-router"
-import { Lanyard } from "@/components/motion/lanyard"
 import { Button } from "@/components/ui/button"
+
+const Lanyard = lazy(() => import("@/components/motion/lanyard"))
 import {
   ABOUT,
   CERTIFICATIONS,
@@ -35,18 +36,20 @@ export function AboutPage() {
           </p>
         </div>
         <div className="pointer-events-none absolute -inset-x-16 -top-16 -bottom-56 z-20">
-          <Lanyard
-            anchorRef={badgeSlotRef}
-            passthrough
-            frontImage="/about.webp"
-            backImage="/avatar.webp"
-            finish="glossy"
-            metal="gold"
-            cardColor="#141416"
-            strapColor="#141416"
-            size={0.34}
-            strapLength={0.22}
-          />
+          <Suspense fallback={null}>
+            <Lanyard
+              anchorRef={badgeSlotRef}
+              passthrough
+              frontImage="/about.webp"
+              backImage="/avatar.webp"
+              finish="glossy"
+              metal="gold"
+              cardColor="#141416"
+              strapColor="#141416"
+              size={0.34}
+              strapLength={0.22}
+            />
+          </Suspense>
         </div>
         <div className="about-bio">
           <p>

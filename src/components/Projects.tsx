@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react"
+import { lazy, Suspense, useState, type MouseEvent } from "react"
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react"
 import {
   ArrowLeft,
@@ -13,9 +13,12 @@ import ReactMarkdown from "react-markdown"
 import { Link, useParams, useSearchParams } from "react-router"
 import { OutlineGithubIcon } from "@/components/icons/outline/github"
 import { OutlineNextIcon } from "@/components/icons/outline/next"
-import { DomeGallery } from "@/components/motion/dome-gallery"
-import { OdialangPlayground } from "@/components/OdialangPlayground"
 import { Button } from "@/components/ui/button"
+
+const DomeGallery = lazy(() => import("@/components/motion/dome-gallery"))
+const OdialangPlayground = lazy(() =>
+  import("@/components/OdialangPlayground").then(mod => ({ default: mod.OdialangPlayground })),
+)
 import {
   getProject,
   projectCategories,
@@ -258,21 +261,23 @@ export function ProjectsPage() {
       {viewMode === "dome" ? (
         <div className="space-y-2.5">
           <div className="h-[460px] w-full overflow-hidden rounded-2xl border border-[var(--rule)] sm:h-[540px]">
-            <DomeGallery
-              images={filtered.map(project => ({
-                src: project.image,
-                alt: project.title,
-                href: `/projects/${project.slug}`,
-              }))}
-              segments={16}
-              fit={0.88}
-              minRadius={620}
-              grayscale
-              imageBorderRadius="14px"
-              openedImageWidth="680px"
-              openedImageHeight="380px"
-              openedImageBorderRadius="18px"
-            />
+            <Suspense fallback={<div className="grid h-full place-items-center text-xs text-[var(--quiet)]">Loading 3D dome…</div>}>
+              <DomeGallery
+                images={filtered.map(project => ({
+                  src: project.image,
+                  alt: project.title,
+                  href: `/projects/${project.slug}`,
+                }))}
+                segments={16}
+                fit={0.88}
+                minRadius={620}
+                grayscale
+                imageBorderRadius="14px"
+                openedImageWidth="680px"
+                openedImageHeight="380px"
+                openedImageBorderRadius="18px"
+              />
+            </Suspense>
           </div>
           <p className="text-center text-xs text-[var(--quiet)]">
             Drag to spin the dome · Click any tile to enlarge · Esc or click outside to close
@@ -410,7 +415,11 @@ export function ProjectDetailPage() {
         )}
       </div>
 
-      {project.slug === "odialang" && <OdialangPlayground />}
+      {project.slug === "odialang" && (
+        <Suspense fallback={<div className="my-8 h-[420px] rounded-2xl border border-[var(--rule)] bg-[var(--card)]" />}>
+          <OdialangPlayground />
+        </Suspense>
+      )}
 
       {project.content && (
         <article className="project-description project-detail-body">

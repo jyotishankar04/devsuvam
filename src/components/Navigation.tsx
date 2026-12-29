@@ -8,6 +8,7 @@ import { OutlineGitBranchIcon } from "@/components/icons/outline/git-branch"
 import { RollIcon, RollText } from "@/components/motion/roll-text"
 import { ThemeToggle } from "@/components/motion/theme-toggle"
 import { LocalClock } from "@/components/PlayfulExtras"
+import { SpotifyNowPlaying } from "@/components/SpotifyNowPlaying"
 import { SOCIAL_LINKS, USER, sortedProjects, sortedPosts } from "@/data"
 import { Button } from "@/components/ui/button"
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -57,14 +58,22 @@ export function Sidebar({ current }: { current: string }) {
         <strong>jyotishankar<span>.</span></strong>
       </Link>
       <p>Full stack developer building web apps, APIs and open-source tools.</p>
-      <LocalClock className="mt-2" />
+      <LocalClock className="mt-1" />
+      <SpotifyNowPlaying />
       <div className="sidebar-nav">
         <p>Navigation</p>
         <NavLinks current={current} />
       </div>
-      <div className="sidebar-end">
+      <div className="sidebar-end gap-2">
         <SocialLinks />
-        <a href={USER.resumeUrl} target="_blank" rel="noopener noreferrer"><RollText>Résumé</RollText> <ArrowUpRight size={14} /></a>
+        <a
+          href={USER.resumeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px]"
+        >
+          <RollText>Résumé</RollText> <ArrowUpRight size={14} />
+        </a>
       </div>
     </aside>
   )
