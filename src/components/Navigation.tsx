@@ -54,7 +54,7 @@ export function Sidebar({ current }: { current: string }) {
     <aside className="sidebar">
       <Link className="profile" to="/">
         <img alt="" src={USER.avatar} width={96} height={96} />
-        <strong>suvam<span>.me</span></strong>
+        <strong>jyotishankar<span>.</span></strong>
       </Link>
       <p>Full stack developer building web apps, APIs and open-source tools.</p>
       <LocalClock className="mt-2" />

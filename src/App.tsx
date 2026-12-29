@@ -20,6 +20,8 @@ import { Activity } from "@/components/Activity"
 import { useContributions, type Day } from "@/hooks/use-contributions"
 import { sections, sectionPath } from "@/data/navigation"
 import { Sidebar, Toolbar } from "@/components/Navigation"
+import { ViewportRuler } from "@/components/motion/viewport-ruler"
+import { LoadingScreen } from "@/components/LoadingScreen"
 import { LocalClock, ShortcutsDialog } from "@/components/PlayfulExtras"
 import { Writing, WritingPage } from "@/components/Writing"
 import { ProjectDetailPage, Projects, ProjectsPage } from "@/components/Projects"
@@ -265,7 +267,7 @@ function SiteFooter() {
     <div className="site-footer">
       <div className="footer-columns">
         <div>
-          <strong>suvam.me</strong>
+          <strong>jyotishankar.</strong>
           <p>{USER.title}</p>
           <p>{USER.location}</p>
         </div>
@@ -351,6 +353,8 @@ export default function App() {
   const active = page?.id ?? current
   return (
     <MotionConfig reducedMotion="user">
+      <ViewportRuler />
+      <LoadingScreen />
       <div className="portfolio">
         <Sidebar current={active} />
         <div className="content">

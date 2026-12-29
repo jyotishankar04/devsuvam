@@ -129,7 +129,7 @@ button:focus-visible .roll-icon-track {
   gap: 16px;
   padding: 44px 32px 20px;
   overflow-y: auto;
-  border-right: 1px dashed var(--rule);
+  border-right: 1px solid var(--rule);
   background: var(--background);
 }
 
