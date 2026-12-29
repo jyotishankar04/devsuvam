@@ -1,9 +1,12 @@
 /**
- * Projects shown on the home page (first 4) and on /projects.
- * `content` is markdown rendered on /projects/:slug.
+ * Projects shown on the home page. The detail dialog renders `content` as markdown.
  * Featured projects are listed first, then the rest in array order.
  */
+export const projectCategories = ["Products", "Dev tools", "AI & research"] as const
+export type ProjectCategory = typeof projectCategories[number]
+
 export type Project = {
+  category: ProjectCategory
   slug: string
   title: string
   description: string
@@ -15,9 +18,12 @@ export type Project = {
   githubUrl?: string
   /** npm (or other registry) page for packages/CLIs. */
   packageUrl?: string
+  caseStudyUrl?: string
+  npmName?: string
   featured?: boolean
   /** The current flagship project — sorted first and visually highlighted everywhere. At most one at a time. */
   pinned?: boolean
+  status?: string
   content?: string
 }
 
@@ -25,40 +31,44 @@ export const PROJECTS: Project[] = [
   // ── On the resume ──────────────────────────────────────────────
   {
     slug: "savedly",
+    category: "Products",
     title: "Savedly",
     description:
-      "Open-source second brain — save links, notes, screenshots and PDFs, then find them again by keyword or meaning and ask questions of what you saved. Self-hostable.",
-    tags: ["Next.js", "TypeScript", "Express.js", "PostgreSQL", "pgvector", "Drizzle", "BullMQ", "LangGraph"],
+      "Open-source second brain — save links, notes, videos, screenshots and PDFs, then find them by describing what you remember and ask questions with citations. Self-hostable.",
+    tags: ["Next.js", "TypeScript", "Express.js", "PostgreSQL", "pgvector", "Redis", "Drizzle", "BullMQ", "LangGraph"],
     image: "/projects/savedly.png",
     video: "/projects/savedly.mp4",
     liveUrl: "https://savedly.app",
+    caseStudyUrl: "https://p99engineering.com/work/savedly",
     githubUrl: "https://github.com/jyotishankar04/savedly",
     featured: true,
     pinned: true,
+    status: "Launching soon",
     content: `## Overview
 
-Savedly is an open-source "second brain" — send it a link, note, image or document and it's read, summarized, tagged and made searchable automatically, the same pipeline every time. Ask it a question in plain English and it answers from what you've actually saved, citing the memory it came from.
+Savedly is an open-source (AGPL v3) "second brain" — send it a link, note, video, image, or document and it's read, summarized, tagged, embedded, and made searchable automatically through a **Redis** and **BullMQ** pipeline. Ask it a question in plain English and it answers from what you've actually saved, citing the exact memory it came from.
 
-Free and self-hostable with every feature unlocked, using your own AI key (OpenAI, Anthropic, Groq, Google, or any OpenAI-compatible endpoint).
+Self-host it for free with one Docker command and your own AI key (OpenAI, Anthropic, Groq, Google, or any OpenAI-compatible endpoint).
 
 ## Highlights
 
-- **Automatic enrichment** — captures are read, summarized, tagged and embedded on the way in, with no manual tagging required.
-- **Hybrid search** — keyword and semantic (meaning-based) search merged into a single ranked list.
-- **Ask Savedly** — a chat assistant over saved content that can create, edit, organize and delete memories directly.
-- **Collections, sharing and a PIN-gated vault**, plus Google Calendar / Outlook sync for AI-detected events.
+- **Automatic enrichment** — captures are read, summarized, tagged, and embedded on ingestion with no manual tagging required.
+- **Hybrid search** — keyword and **pgvector** semantic search merged into a single ranked list.
+- **Ask Savedly** — a **LangGraph** conversational agent over your saved content that cites sources and can create, edit, organize, and delete memories directly.
+- **Collections, sharing & Vault** — public, password-protected, or invite-only sharing, a PIN-gated private vault, plus Google Calendar / Outlook sync for AI-detected events.
 
 ## Tech Stack
 
-- **Server:** Express, TypeScript, Drizzle ORM, PostgreSQL with pgvector, BullMQ, LangGraph
-- **Client:** Next.js (App Router), React, Tailwind CSS
+- **Server:** Express, TypeScript, Drizzle ORM, PostgreSQL with pgvector, Redis, BullMQ, LangGraph
+- **Client:** Next.js 16 (App Router), React, Tailwind CSS
 - **Extension:** Vite, React, Chrome Manifest V3`,
   },
   {
     slug: "bringbucket",
+    category: "Products",
     title: "BYOC / BringBucket",
     description:
-      "Bring-your-own-cloud storage SaaS — connect your own AWS S3 or Cloudflare R2 buckets and manage files from one workspace dashboard.",
+      "Bring-your-own-cloud storage SaaS — connect your own AWS S3 or Cloudflare R2 buckets and manage files from one place with zero vendor lock-in and no file data on our servers.",
     tags: ["Next.js", "TypeScript", "Express.js", "PostgreSQL", "Prisma", "AWS S3", "Cloudflare R2"],
     image: "/projects/bringbucket.png",
     video: "/projects/bringbucket.mp4",
@@ -83,47 +93,66 @@ BringBucket is a BYOC ("bring your own cloud") storage SaaS platform. Users conn
   },
   {
     slug: "startxkit",
+    category: "Dev tools",
     title: "StartXKit",
     description:
-      "TypeScript backend boilerplate generator for Express, Fastify and Hono — modular architecture with CLI-based project scaffolding.",
+      "Create scalable TypeScript backend boilerplates for Express, Fastify and Hono with a single CLI command.",
     tags: ["TypeScript", "CLI", "Express", "Fastify", "Hono", "Open Source"],
     image: "/projects/startxkit.png",
     video: "/projects/startxkit.mp4",
     githubUrl: "https://github.com/jyotishankar04/startxkit",
     liveUrl: "https://startxkit.js.org",
     packageUrl: "https://npmx.dev/package/startxkit",
+    npmName: "startxkit",
     content: `## Overview
 
-StartXKit is an open-source TypeScript backend boilerplate generator for **Express**, **Fastify** and **Hono**, with a modular architecture and CLI-based project scaffolding.
+StartXKit is an open-source CLI toolkit for scaffolding runnable **TypeScript** and **JavaScript** backend projects for **Express**, **Fastify**, and **Hono**.
 
-Published on npm — see the package page for usage.`,
+## Highlights
+
+- **Architecture presets** — choose between Minimal, Modular, and Layered project structures with routes, controllers, services, and repositories.
+- **CLI workflow** — scaffold apps (\`npm create @startxkit@latest\`), add feature modules (\`npx @startxkit/cli add module users\`), and inspect project health with \`doctor\` and \`info\`.
+- **Configurable tooling** — optional Zod validation, Pino or console logging, CORS, error handling, dependency injection, and Dockerfiles.
+
+## Tech Stack
+
+- **Languages:** TypeScript, JavaScript
+- **Frameworks:** Express, Fastify, Hono`,
   },
   {
     slug: "odialang",
+    category: "Dev tools",
     title: "Odialang",
     description:
-      "An Odia keyword-based programming language that lets you write code in Odia.",
-    tags: ["Programming Language", "npm", "Open Source"],
+      "A programming language with Odia-style keywords — write code in Odia, compile to JavaScript, and run with Node.js.",
+    tags: ["Programming Language", "Node.js", "npm", "Open Source"],
     image: "/projects/odialang.png",
     video: "/projects/odialang.mp4",
     liveUrl: "https://odialang.js.org",
     githubUrl: "https://github.com/jyotishankar04/odialang",
     packageUrl: "https://npmx.dev/package/@devsuvam/odialang",
+    npmName: "@devsuvam/odialang",
     content: `## Overview
 
-Odialang is a programming language whose keywords are in **Odia**, making it possible to write and run code in the Odia language.
+Odialang is a programming language with **Odia-style keywords** (\`dhara\`, \`dekha\`, \`jadi\`, \`karya\`, \`fera\`, \`sesa\`) — write \`.odia\` programs in Odia, compile them to JavaScript, and run them on Node.js.
+
+## Highlights
+
+- **Custom compiler & CLI** — includes a lexer, parser, and JavaScript compiler with \`odia run\`, \`odia compile\`, \`odia tokens\`, and \`odia ast\` debug commands.
+- **Language features** — variables, conditionals, \`while\` and range \`for\` loops, functions, recursion, and nested arrays with \`.length\`.
+- **Editor support** — syntax highlighting packages for VS Code, Sublime Text, and Monaco Editor.
 
 Published on npm as \`@devsuvam/odialang\`.`,
   },
 
   {
     slug: "quickbrain-ai",
+    category: "AI & research",
     title: "QuickBrain AI",
     description:
       "AI-powered note-taking and semantic search — find relevant notes with natural-language queries instead of exact keywords.",
     tags: ["Node.js", "Express.js", "PostgreSQL", "Prisma", "LangChain", "Pinecone", "Gemini AI"],
-    image:
-      "https://res.cloudinary.com/djby1yfko/image/upload/v1746005123/Screenshot_from_2025-03-28_20-20-43_xnnmqe.png",
+    image: "/projects/quickbrain-ai.png",
     liveUrl: "https://quickbrainai.netlify.app",
     githubUrl: "https://github.com/jyotishankar04/QuickBrainAI",
     content: `## Overview

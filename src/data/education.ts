@@ -17,6 +17,7 @@ export const EDUCATION: Education[] = [
     institutionUrl: "https://kiit.ac.in",
     location: "Bhubaneswar, Odisha",
     duration: "2025 — Present",
+    score: "CGPA 8.17 / 10.00",
     isCurrent: true,
   },
   {

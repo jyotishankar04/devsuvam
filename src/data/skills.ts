@@ -23,6 +23,7 @@ import {
   SiMongodb,
   SiNginx,
   SiNodedotjs,
+  SiNextdotjs,
   SiOpenjdk,
   SiPostgresql,
   SiPrisma,
@@ -63,6 +64,7 @@ export const SKILLS: SkillCategory[] = [
     icon: MonitorSmartphoneIcon,
     skills: [
       { name: "React.js", icon: SiReact, color: "#61DAFB" },
+      { name: "Next.js", icon: SiNextdotjs },
       { name: "Tailwind CSS", icon: SiTailwindcss, color: "#38BDF8" },
       { name: "Shadcn UI", icon: SiShadcnui },
       { name: "Zustand" },

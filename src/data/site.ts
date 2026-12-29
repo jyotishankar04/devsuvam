@@ -1,5 +1,7 @@
-import type { IconType } from "react-icons"
-import { FaGithub, FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6"
+import { OutlineGithubIcon } from "@/components/icons/outline/github"
+import { OutlineLinkedinIcon } from "@/components/icons/outline/linkedin"
+import { OutlineXIcon } from "@/components/icons/outline/x"
+import { FaInstagram } from "react-icons/fa6"
 import { MdOutlineEmail } from "react-icons/md"
 
 export const USER = {
@@ -18,8 +20,10 @@ export const USER = {
   timeZone: "Asia/Kolkata",
   email: "jyotishankar.dev@gmail.com",
   phone: "+91-9861250893",
-  avatar: "/dp.png",
+  avatar: "/avatar.webp",
   resumeUrl: "https://drive.google.com/file/d/1M0ESfVfTqpyedf4APVfKUHLKUeO93Xtv/view?usp=sharing",
+  calUrl: "https://cal.com/p99-engineering/30min",
+  studioUrl: "https://p99engineering.com/",
   githubUrl: "https://github.com/jyotishankar04",
   buyMeACoffeeUrl: "https://buymeacoffee.com/devsuvam1",
   current: {
@@ -28,8 +32,8 @@ export const USER = {
     website: "https://kiit.ac.in",
   },
   previous: {
-    title: "Full Stack Developer Intern",
-    company: "Ansmake Technology",
+    title: "Software Developer Intern",
+    company: "Ansmake Technologies",
   },
 } as const
 
@@ -37,7 +41,7 @@ export type SocialLink = {
   name: string
   handle: string
   url: string
-  icon: IconType
+  icon: React.ComponentType<{ size?: number }>
 }
 
 export const SOCIAL_LINKS: SocialLink[] = [
@@ -45,24 +49,24 @@ export const SOCIAL_LINKS: SocialLink[] = [
     name: "GitHub",
     handle: "@jyotishankar04",
     url: "https://github.com/jyotishankar04",
-    icon: FaGithub,
+    icon: OutlineGithubIcon,
   },
   {
     name: "LinkedIn",
     handle: "jyotishankar-patra",
     url: "https://linkedin.com/in/jyotishankar-patra",
-    icon: FaLinkedin,
+    icon: OutlineLinkedinIcon,
   },
   {
     name: "X (Twitter)",
     handle: "@devsuvam1",
     url: "https://x.com/devsuvam1",
-    icon: FaXTwitter,
+    icon: OutlineXIcon,
   },
   {
     name: "Instagram",
-    handle: "@devsuvam",
-    url: "https://instagram.com/devsuvam",
+    handle: "@dev.suvam",
+    url: "https://instagram.com/dev.suvam",
     icon: FaInstagram,
   },
   {
@@ -72,12 +76,3 @@ export const SOCIAL_LINKS: SocialLink[] = [
     icon: MdOutlineEmail,
   },
 ]
-
-export const NAV_LINKS = [
-  { label: "Home", path: "/" },
-  { label: "Projects", path: "/projects" },
-  { label: "Blog", path: "/blogs" },
-  { label: "About", path: "/about" },
-  { label: "Experience", path: "/experience" },
-  { label: "Setup", path: "/setup" },
-] as const
