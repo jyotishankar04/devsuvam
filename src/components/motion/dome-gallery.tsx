@@ -58,7 +58,7 @@ function buildItems(pool: DomeImage[], seg: number) {
   })
 
   if (pool.length === 0) {
-    return coords.map(({ x, y, sizeX, sizeY }) => ({ x, y, sizeX, sizeY, src: "", alt: "" }))
+    return coords.map(({ x, y, sizeX, sizeY }) => ({ x, y, sizeX, sizeY, src: "", alt: "", href: "" }))
   }
 
   const normalizedImages = pool.map(image => {

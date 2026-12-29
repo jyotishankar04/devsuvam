@@ -288,10 +288,10 @@ function generateForRangeStatement(node: ForRangeStatementNode, level: number): 
   return `${indent(level)}for (let ${iterator} = ${start}; ${iterator} <= ${end}; ${iterator}++) {\n${body}\n${indent(level)}}`;
 }
 
-function generateBreakStatement(node: BreakStatementNode, level: number): string {
+function generateBreakStatement(_node: BreakStatementNode, level: number): string {
   return `${indent(level)}break;`;
 }
 
-function generateContinueStatement(node: ContinueStatementNode, level: number): string {
+function generateContinueStatement(_node: ContinueStatementNode, level: number): string {
   return `${indent(level)}continue;`;
 }
