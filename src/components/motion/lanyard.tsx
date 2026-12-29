@@ -1,6 +1,6 @@
 // reactbits.dev/components/lanyard
 
-import { type CSSProperties, useEffect, useRef } from "react"
+import { type CSSProperties, type RefObject, useEffect, useRef } from "react"
 import * as THREE from "three"
 import "./Lanyard.css"
 
@@ -30,6 +30,8 @@ export interface LanyardProps {
   breeze?: number
   interactive?: boolean
   intro?: boolean
+  anchorRef?: RefObject<HTMLElement | null>
+  passthrough?: boolean
   className?: string
   style?: CSSProperties
 }
@@ -795,6 +797,8 @@ export function Lanyard({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  anchorRef,
+  passthrough = false,
   className = "",
   style,
 }: LanyardProps) {
@@ -820,6 +824,8 @@ export function Lanyard({
     breeze,
     interactive,
     intro,
+    anchorRef,
+    passthrough,
   })
   const applyRef = useRef<(() => void) | null>(null)
 
@@ -844,6 +850,8 @@ export function Lanyard({
     breeze,
     interactive,
     intro,
+    anchorRef,
+    passthrough,
   }
 
   useEffect(() => {
@@ -1169,9 +1177,22 @@ export function Lanyard({
       foilUniforms.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(camera.matrixWorldInverse)
       foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse)
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse)
-      const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth
-      const anchorY = viewHeight / 2 + 0.2
-      const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1))
+      let anchorFracX = ANCHORS[s.anchor] ?? 0.5
+      let cardTopFrac = mix(0.12, 0.42, clamp(s.strapLength, 0, 1))
+      let anchorTopOffset = 0.2
+      if (s.anchorRef?.current) {
+        const slotRect = s.anchorRef.current.getBoundingClientRect()
+        const canvasRect = canvas.getBoundingClientRect()
+        if (canvasRect.width > 0 && canvasRect.height > 0 && slotRect.width > 0) {
+          anchorFracX = (slotRect.left + slotRect.width / 2 - canvasRect.left) / canvasRect.width
+          const topFrac = (slotRect.top - canvasRect.top) / canvasRect.height
+          anchorTopOffset = -topFrac * viewHeight + 0.12
+          cardTopFrac = topFrac + mix(0.06, 0.18, clamp(s.strapLength, 0, 1))
+        }
+      }
+      const anchorX = (anchorFracX - 0.5) * viewWidth
+      const anchorY = viewHeight / 2 + anchorTopOffset
+      const cardTop = viewHeight / 2 - viewHeight * cardTopFrac
       const hangTop = cardTop + (layout.hangY - layout.height / 2)
       sim.anchor.set(anchorX, anchorY, 0)
       configureSimulation(sim, layout, anchorY - hangTop)
@@ -1252,7 +1273,8 @@ export function Lanyard({
         clampMesh.geometry.dispose()
         clampMesh.geometry = buildClampGeometry(strapScale)
       }
-      canvas.style.touchAction = s.interactive ? "pan-y" : "auto"
+      canvas.style.touchAction = s.interactive && !s.passthrough ? "pan-y" : "auto"
+      canvas.style.pointerEvents = s.passthrough ? "none" : "auto"
 
       applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale }
       start()
@@ -1277,6 +1299,10 @@ export function Lanyard({
     }
 
     const setCursor = (value: string) => {
+      if (settingsRef.current.passthrough) {
+        if (document.body.style.cursor !== value) document.body.style.cursor = value
+        return
+      }
       if (canvas.style.cursor !== value) canvas.style.cursor = value
     }
 
@@ -1305,7 +1331,7 @@ export function Lanyard({
         target: hit.point.clone(),
       }
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() }
-      canvas.setPointerCapture?.(event.pointerId)
+      if (!settingsRef.current.passthrough) canvas.setPointerCapture?.(event.pointerId)
       setCursor("grabbing")
       event.preventDefault()
       start()
@@ -1330,7 +1356,7 @@ export function Lanyard({
       sim.grab = null
       if (press && event.type === "pointerup" && performance.now() - press.time < 450) flip(press.point)
       press = null
-      canvas.releasePointerCapture?.(event.pointerId)
+      if (!settingsRef.current.passthrough) canvas.releasePointerCapture?.(event.pointerId)
       setCursor(hovering && event.pointerType !== "touch" ? "grab" : "")
       start()
     }
@@ -1341,12 +1367,15 @@ export function Lanyard({
       if (pickCard()) event.preventDefault()
     }
 
-    canvas.addEventListener("pointerdown", onPointerDown)
-    canvas.addEventListener("pointermove", onPointerMove)
-    canvas.addEventListener("pointerup", onPointerUp)
-    canvas.addEventListener("pointercancel", onPointerUp)
-    canvas.addEventListener("lostpointercapture", onPointerUp)
-    canvas.addEventListener("touchstart", onTouchStart, { passive: false })
+    const eventTarget: HTMLElement | Window = settingsRef.current.passthrough ? window : canvas
+    eventTarget.addEventListener("pointerdown", onPointerDown as EventListener)
+    eventTarget.addEventListener("pointermove", onPointerMove as EventListener)
+    eventTarget.addEventListener("pointerup", onPointerUp as EventListener)
+    eventTarget.addEventListener("pointercancel", onPointerUp as EventListener)
+    if (!settingsRef.current.passthrough) {
+      canvas.addEventListener("lostpointercapture", onPointerUp)
+    }
+    eventTarget.addEventListener("touchstart", onTouchStart as EventListener, { passive: false })
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth)
@@ -1379,12 +1408,13 @@ export function Lanyard({
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
       document.removeEventListener("visibilitychange", onVisibility)
-      canvas.removeEventListener("pointerdown", onPointerDown)
-      canvas.removeEventListener("pointermove", onPointerMove)
-      canvas.removeEventListener("pointerup", onPointerUp)
-      canvas.removeEventListener("pointercancel", onPointerUp)
+      eventTarget.removeEventListener("pointerdown", onPointerDown as EventListener)
+      eventTarget.removeEventListener("pointermove", onPointerMove as EventListener)
+      eventTarget.removeEventListener("pointerup", onPointerUp as EventListener)
+      eventTarget.removeEventListener("pointercancel", onPointerUp as EventListener)
       canvas.removeEventListener("lostpointercapture", onPointerUp)
-      canvas.removeEventListener("touchstart", onTouchStart)
+      eventTarget.removeEventListener("touchstart", onTouchStart as EventListener)
+      if (settingsRef.current.passthrough) document.body.style.cursor = ""
       ;[bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose())
       ;[frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose())
       ;[frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose())

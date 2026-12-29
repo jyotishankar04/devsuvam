@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { type CSSProperties, useRef } from "react"
 import { ArrowLeft, ArrowUpRight, Code2, FileText } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import { Link } from "react-router"
@@ -16,6 +16,8 @@ import {
 } from "@/data"
 
 export function AboutPage() {
+  const badgeSlotRef = useRef<HTMLDivElement>(null)
+
   return (
     <section className="catalog-page about-page" aria-labelledby="about-title">
       <header>
@@ -25,22 +27,26 @@ export function AboutPage() {
         <h1 id="about-title">about.</h1>
       </header>
 
-      <div className="about-hero">
+      <div className="about-hero relative">
         <div className="flex flex-col items-center">
-          <div className="h-[340px] w-full max-w-[230px]" data-inspect="">
-            <Lanyard
-              frontImage="/about.webp"
-              backImage="/avatar.webp"
-              finish="holographic"
-              metal="gold"
-              cardColor="#141416"
-              strapColor="#141416"
-              size={0.68}
-            />
-          </div>
+          <div ref={badgeSlotRef} className="h-[310px] w-[220px]" />
           <p className="mt-1 text-center text-[11px] text-[var(--quiet)]">
             Drag to swing · Click to flip
           </p>
+        </div>
+        <div className="pointer-events-none absolute -inset-x-16 -top-16 -bottom-56 z-20">
+          <Lanyard
+            anchorRef={badgeSlotRef}
+            passthrough
+            frontImage="/about.webp"
+            backImage="/avatar.webp"
+            finish="glossy"
+            metal="gold"
+            cardColor="#141416"
+            strapColor="#141416"
+            size={0.34}
+            strapLength={0.22}
+          />
         </div>
         <div className="about-bio">
           <p>
