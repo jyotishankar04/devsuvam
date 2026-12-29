@@ -1,13 +1,28 @@
 import { useEffect, useState } from "react"
 
+export type SpotifyTrackItem = {
+  id: string
+  title: string
+  artist: string
+  album: string
+  albumImageUrl: string
+  songUrl: string
+  durationMs: number
+  playedAt?: string
+}
+
 export type SpotifyNowPlayingData = {
   configured: boolean
   isPlaying: boolean
+  id?: string
   title?: string
   artist?: string
   album?: string
   albumImageUrl?: string
   songUrl?: string
+  progressMs?: number
+  durationMs?: number
+  recent?: SpotifyTrackItem[]
 }
 
 async function fetchSpotify(): Promise<SpotifyNowPlayingData> {

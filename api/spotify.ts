@@ -6,7 +6,9 @@ type ApiResponse = {
 type SpotifyArtist = { name: string }
 type SpotifyImage = { url: string }
 type SpotifyTrack = {
+  id: string
   name: string
+  duration_ms?: number
   artists: SpotifyArtist[]
   album: { name: string; images: SpotifyImage[] }
   external_urls: { spotify: string }
@@ -14,7 +16,7 @@ type SpotifyTrack = {
 
 const TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token"
 const NOW_PLAYING_ENDPOINT = "https://api.spotify.com/v1/me/player/currently-playing"
-const RECENTLY_PLAYED_ENDPOINT = "https://api.spotify.com/v1/me/player/recently-played?limit=1"
+const RECENTLY_PLAYED_ENDPOINT = "https://api.spotify.com/v1/me/player/recently-played?limit=6"
 
 async function getAccessToken(clientId: string, clientSecret: string, refreshToken: string) {
   const basic = Buffer.from(`${clientId}:${clientSecret}`).toString("base64")
@@ -34,15 +36,15 @@ async function getAccessToken(clientId: string, clientSecret: string, refreshTok
   return json.access_token ?? null
 }
 
-function formatTrack(track: SpotifyTrack, isPlaying: boolean) {
+function mapTrack(track: SpotifyTrack) {
   return {
-    configured: true,
-    isPlaying,
+    id: track.id,
     title: track.name,
     artist: track.artists.map(a => a.name).join(", "),
     album: track.album.name,
-    albumImageUrl: track.album.images[2]?.url ?? track.album.images[0]?.url ?? "",
+    albumImageUrl: track.album.images[0]?.url ?? "",
     songUrl: track.external_urls.spotify,
+    durationMs: track.duration_ms ?? 0,
   }
 }
 
@@ -54,43 +56,66 @@ export default async function handler(_req: unknown, res: ApiResponse) {
   const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN
 
   if (!clientId || !clientSecret || !refreshToken) {
-    res.status(200).json({ configured: false, isPlaying: false })
+    res.status(200).json({ configured: false, isPlaying: false, recent: [] })
     return
   }
 
   try {
     const accessToken = await getAccessToken(clientId, clientSecret, refreshToken)
     if (!accessToken) {
-      res.status(200).json({ configured: true, isPlaying: false })
+      res.status(200).json({ configured: true, isPlaying: false, recent: [] })
       return
     }
 
-    const nowRes = await fetch(NOW_PLAYING_ENDPOINT, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
+    const [nowRes, recentRes] = await Promise.all([
+      fetch(NOW_PLAYING_ENDPOINT, { headers: { Authorization: `Bearer ${accessToken}` } }),
+      fetch(RECENTLY_PLAYED_ENDPOINT, { headers: { Authorization: `Bearer ${accessToken}` } }),
+    ])
+
+    let recent: (ReturnType<typeof mapTrack> & { playedAt?: string })[] = []
+    if (recentRes.ok) {
+      const recentJson = (await recentRes.json()) as {
+        items?: { track?: SpotifyTrack; played_at?: string }[]
+      }
+      recent = (recentJson.items ?? [])
+        .filter((item): item is { track: SpotifyTrack; played_at?: string } => Boolean(item.track))
+        .map(item => ({
+          ...mapTrack(item.track),
+          playedAt: item.played_at,
+        }))
+    }
 
     if (nowRes.status === 200) {
-      const song = (await nowRes.json()) as { is_playing?: boolean; item?: SpotifyTrack | null }
+      const song = (await nowRes.json()) as {
+        is_playing?: boolean
+        progress_ms?: number
+        item?: SpotifyTrack | null
+      }
       if (song.item) {
-        res.status(200).json(formatTrack(song.item, Boolean(song.is_playing)))
+        res.status(200).json({
+          configured: true,
+          isPlaying: Boolean(song.is_playing),
+          progressMs: song.progress_ms ?? 0,
+          ...mapTrack(song.item),
+          recent,
+        })
         return
       }
     }
 
-    const recentRes = await fetch(RECENTLY_PLAYED_ENDPOINT, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (recentRes.ok) {
-      const recent = (await recentRes.json()) as { items?: { track?: SpotifyTrack }[] }
-      const track = recent.items?.[0]?.track
-      if (track) {
-        res.status(200).json(formatTrack(track, false))
-        return
-      }
+    if (recent.length > 0) {
+      res.status(200).json({
+        configured: true,
+        isPlaying: false,
+        progressMs: 0,
+        ...recent[0],
+        recent: recent.slice(1),
+      })
+      return
     }
 
-    res.status(200).json({ configured: true, isPlaying: false })
+    res.status(200).json({ configured: true, isPlaying: false, recent: [] })
   } catch {
-    res.status(200).json({ configured: true, isPlaying: false })
+    res.status(200).json({ configured: true, isPlaying: false, recent: [] })
   }
 }

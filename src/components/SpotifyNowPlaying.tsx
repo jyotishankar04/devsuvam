@@ -1,6 +1,7 @@
 import { Music2 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { type CSSProperties, useEffect, useRef, useState } from "react"
+import { Link } from "react-router"
 import { useSpotify } from "@/hooks/use-spotify"
 import { cn } from "@/lib/utils"
 
@@ -70,15 +71,13 @@ export function SpotifyNowPlaying({ className }: { className?: string }) {
   const trackKey = `${data.title}-${data.artist ?? ""}-${data.isPlaying ? "1" : "0"}`
 
   return (
-    <a
-      href={data.songUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to="/now-playing"
       className={cn(
         "group flex w-full shrink-0 items-center gap-2.5 overflow-hidden py-1 text-left",
         className,
       )}
-      aria-label={`${data.isPlaying ? "Now playing" : "Last played"} on Spotify: ${data.title} by ${data.artist}`}
+      aria-label={`${data.isPlaying ? "Now playing" : "Last played"} on Spotify: ${data.title} by ${data.artist} — open player`}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
@@ -115,6 +114,6 @@ export function SpotifyNowPlaying({ className }: { className?: string }) {
           </span>
         </motion.span>
       </AnimatePresence>
-    </a>
+    </Link>
   )
 }

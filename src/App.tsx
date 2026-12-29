@@ -13,6 +13,7 @@ import { RollText } from "@/components/motion/roll-text"
 import { ContactPage } from "@/components/ContactPage"
 
 const StatsPage = lazy(() => import("@/components/StatsPage").then(mod => ({ default: mod.StatsPage })))
+const NowPlayingPage = lazy(() => import("@/components/NowPlayingPage").then(mod => ({ default: mod.NowPlayingPage })))
 import { BucketListPage } from "@/components/BucketListPage"
 import { AttributionPage, JourneyPage, LinksPage, SetupPage } from "@/components/ExtrasPages"
 import { AboutPage, CompanyMark, ExperienceDetails, ExperiencePage, NotFoundPage } from "@/components/PortfolioPages"
@@ -404,6 +405,14 @@ export default function App() {
                   <Route path="/setup" element={<SetupPage />} />
                   <Route path="/links" element={<LinksPage />} />
                   <Route path="/attribution" element={<AttributionPage />} />
+                  <Route
+                    path="/now-playing"
+                    element={
+                      <Suspense fallback={<section className="catalog-page text-sm text-[var(--quiet)]">Loading player…</section>}>
+                        <NowPlayingPage />
+                      </Suspense>
+                    }
+                  />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </motion.div>
