@@ -331,8 +331,23 @@ const BUILT_WITH = [
     url: "https://evilcharts.com",
   },
   {
+    name: "Kanak Kholwal",
+    description: "Original portfolio layout, sticky sidebar shell, and Geist Pixel aesthetic inspiration.",
+    url: "https://kanakkholwal.eu.org/",
+  },
+  {
+    name: "React Bits",
+    description: "Interactive Dome Gallery, Lanyard 3D badge, Decrypted Text, and animations.",
+    url: "https://reactbits.dev",
+  },
+  {
+    name: "Three.js",
+    description: "WebGL rendering, physical materials, and holographic foil shader for the 3D Lanyard.",
+    url: "https://threejs.org",
+  },
+  {
     name: "beUI",
-    description: "Animated outline icons and bouncy accordion interactions.",
+    description: "Animated outline icons, tabs, copy button, theme toggle, and bouncy accordion.",
     url: "https://beui.dev",
   },
   {

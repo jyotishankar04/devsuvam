@@ -26,8 +26,21 @@ export function AboutPage() {
       </header>
 
       <div className="about-hero">
-        <div className="flex justify-center md:justify-start">
-          <Lanyard />
+        <div className="flex flex-col items-center">
+          <div className="h-[340px] w-full max-w-[230px]" data-inspect="">
+            <Lanyard
+              frontImage="/about.webp"
+              backImage="/avatar.webp"
+              finish="holographic"
+              metal="gold"
+              cardColor="#141416"
+              strapColor="#141416"
+              size={0.68}
+            />
+          </div>
+          <p className="mt-1 text-center text-[11px] text-[var(--quiet)]">
+            Drag to swing · Click to flip
+          </p>
         </div>
         <div className="about-bio">
           <p>
